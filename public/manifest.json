@@ -1,0 +1,10 @@
+{
+  "name": "FinControl Web",
+  "short_name": "FinControl",
+  "description": "Sistema Web de Gestión Financiera Personal, Deudas y Cobranzas",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0F2744",
+  "orientation": "portrait"
+}
