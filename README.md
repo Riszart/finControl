@@ -1,18 +1,43 @@
-# FinControl Web — Sprint 2 (Movimientos, Transferencias, Multi-moneda y Dashboard Analítico)
+# FinControl Web
 
-## Novedades del Sprint 2
-1. **Funciones Transaccionales ACID (`supabase/sprint2_rpc.sql`)**:
-   - `registrar_movimiento_acid`: Registra ingresos, gastos y transferencias internas actualizando saldos en una sola transacción atómica.
-   - `eliminar_movimiento_acid`: Elimina un movimiento y revierte automáticamente el saldo afectado.
-2. **Módulo de Movimientos (`/movimientos`)**:
-   - Modal rápido para registrar **Gasto**, **Ingreso** o **Transferencia entre cuentas propias** (ej. Débito a Yape o Efectivo).
-   - Historial con filtros por tipo, cuenta, categoría y búsqueda por texto.
-3. **Dashboard Analítico (`/dashboard`)**:
-   - Cálculo real de **Ingresos del Mes**, **Gastos del Mes**, **Balance Neto** y gráfico de barras de **Dónde va tu dinero por categoría**.
-4. **Ajustes Multi-Moneda (`/perfil`)**:
-   - Configuración del tipo de cambio USD → PEN y días de anticipación para alertas.
+Sistema web responsivo (**PWA**) de gestión financiera personal, control de deudas, servicios recurrentes y cobranzas con soporte multiusuario aislado en la nube mediante **PostgreSQL Row Level Security (RLS)**.
 
-## Cómo actualizar desde el Sprint 1
-1. Abre **Supabase > SQL Editor > New Query**, pega el contenido de `supabase/sprint2_rpc.sql` y pulsa **Run**.
-2. Reemplaza la carpeta `src/` (y `public/`) con los archivos de este ZIP (manteniendo tu `.env.local`).
-3. Ejecuta `npm run dev`.
+## Funcionalidades principales
+
+* **Autenticación y privacidad en la nube (RLS):** Registro e inicio de sesión independiente (`/login`, `/registro`). Cada usuario opera exclusivamente sobre sus propios datos mediante políticas `auth.uid() = user_id` en PostgreSQL.
+* **Dashboard ejecutivo (`/dashboard`):** Liquidez total consolidada en Soles (`PEN`) con conversión referencial a Dólares (`USD`), ingresos y gastos del mes, balance neto, distribución de gastos por categoría, total *Me Deben*, total *Por Pagar* y bandeja de alertas próximas.
+* **Movimientos y flujo de caja (`/movimientos`):** Registro rápido de gastos, ingresos y transferencias entre cuentas propias mediante transacciones atómicas en PostgreSQL (`registrar_movimiento_acid` y `eliminar_movimiento_acid` con reversión automática de saldos), además de historial con filtros combinables.
+* **Cobranzas y dinero prestado (`/cobranzas`):** Agenda privada de contactos (con enlace directo de llamada y WhatsApp), registro de préstamos otorgados con interés opcional, adelantos/abonos parciales (`registrar_abono_prestamo`), estados automáticos (`PENDIENTE` → `PARCIAL` → `PAGADO`) e historial desplegable por préstamo.
+* **Servicios básicos y suscripciones (`/servicios`):** Control de recibos (luz, agua, internet) y suscripciones automáticas con alertas visuales de vencimiento y reprogramación automática `+1 mes` al marcar como pagado (`pagar_servicio_acid`).
+* **Deudas por pagar y tarjetas (`/deudas`):** Gestión de tarjetas de crédito (día de corte y fecha límite de pago) y préstamos personales recibidos con interés porcentual opcional y registro de cuotas o pagos totales (`pagar_deuda_acid`).
+* **Cuentas y liquidez (`/cuentas`):** Administración de tarjetas de débito, billeteras digitales (Yape/Plin), efectivo y tarjetas de crédito en `PEN` o `USD`.
+* **Categorías (`/categorias`):** Gestión de categorías personalizables de ingresos y gastos.
+* **Ajustes y respaldos (`/perfil`):** Configuración del nombre visible, tipo de cambio referencial `USD → PEN`, días de anticipación para alertas y descarga de copia de seguridad completa en formato `JSON`.
+
+## Tecnologías utilizadas
+
+* **Frontend / Framework:** Next.js 15 (App Router), React 19, TypeScript
+* **Estilos e iconos:** Tailwind CSS, Lucide React
+* **Backend y Base de Datos:** Supabase (PostgreSQL, Auth, SSR y Row Level Security)
+* **PWA:** Web App Manifest (`public/manifest.json`)
+* **Despliegue:** Vercel
+
+## Estructura del proyecto
+
+```text
+fincontrol-web/
+├── public/
+│   └── manifest.json
+├── supabase/
+│   ├── schema.sql          # Tablas 3FN, RLS y trigger de onboarding
+│   ├── sprint2_rpc.sql     # Funciones ACID de movimientos
+│   ├── sprint3_rpc.sql     # Funciones ACID de servicios y deudas
+│   └── sprint4_rpc.sql     # Funciones ACID de cobranzas y abonos
+├── src/
+│   ├── app/                # Rutas Next.js (dashboard, movimientos, cobranzas, servicios, deudas, cuentas, categorias, perfil, login, registro)
+│   ├── components/         # AppShell, modales y clientes interactivos por módulo
+│   ├── lib/supabase/       # Clientes browser y server de Supabase
+│   ├── types/database.ts   # Tipos TypeScript de las entidades
+│   └── middleware.ts       # Protección de rutas privadas y manejo de sesión
+├── .env.example
+└── package.json
